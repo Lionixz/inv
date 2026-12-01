@@ -1,11 +1,8 @@
 
 <?php
-
 session_start();
-
 $client = require __DIR__ . '/../config/config.php';
 $conn = require __DIR__ . '/../config/db.php';
-
 // Redirect helper
 function redirectTo(string $url): never
 {
@@ -39,7 +36,7 @@ if (isset($_SESSION['user_id'], $_SESSION['session_token'])) {
         // Redirect according to existing account role
         $destination = match ($row['role']) {
             'admin' => '../admin/index.php',
-            // 'user' => '../users/index.php',
+            'user' => '../users/account.php',
             'pending' => '../public/pending.php',
             default => '../public/index.php'
         };
@@ -201,9 +198,9 @@ if (isset($_GET['code'])) {
         // Redirect according to account role
         $destination = match ($role) {
             'admin' => '../admin/index.php',
-            'user' => '../users/index.php',
+            'user' => '../users/dashboard.php',
             'pending' => '../public/pending.php',
-            default => '../public/index.php'
+            default => '../public/dashboard.php'
         };
 
         redirectTo($destination);
