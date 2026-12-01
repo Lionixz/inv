@@ -1,4 +1,5 @@
 <?php
+
 session_start();
 $client = require __DIR__ . '/../config/config.php';
 // Redirect authenticated users to their dashboard
@@ -15,13 +16,7 @@ if (isset($_SESSION['user_id'], $_SESSION['session_token'])) {
     );
     $stmt->execute();
     $user = $stmt->get_result()->fetch_assoc();
-    if ($user) {
-        $destination = $user['role'] === 'admin'
-            ? '../admin/index.php'
-            : '../users/index.php';
-        header("Location: $destination");
-        exit;
-    }
+
     $stmt->close();
     session_unset();
     session_destroy();
