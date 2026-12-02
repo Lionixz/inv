@@ -1,11 +1,7 @@
 <?php
 $currentPage = $_SERVER['PHP_SELF'];
-?>
-
-<?php
 $isListActive = (strpos($currentPage, '/users/list.php') !== false);
 ?>
-
 
 <nav id="sidebar">
     <ul>
@@ -65,7 +61,23 @@ $isListActive = (strpos($currentPage, '/users/list.php') !== false);
                     </li>
                 </div>
             </ul>
+            <ul class="sub-menu">
+                <div>
+                    <li>
+                        <a href="../users/edit.php">Edit List</a>
+                    </li>
+                </div>
+            </ul>
+            <ul class="sub-menu">
+                <div>
+                    <li>
+                        <a href="../users/delete.php">Delete List</a>
+                    </li>
+                </div>
+            </ul>
         </li>
+
+
 
 
         <!-- Account Dropdown -->

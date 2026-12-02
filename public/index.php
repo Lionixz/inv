@@ -1,37 +1,64 @@
 <?php
-
 session_start();
+
 $client = require __DIR__ . '/../config/config.php';
-// Redirect authenticated users to their dashboard
-if (isset($_SESSION['user_id'], $_SESSION['session_token'])) {
+
+// Check whether the user is already logged in
+if (!empty($_SESSION['user_id']) && !empty($_SESSION['session_token'])) {
+
     $conn = require __DIR__ . '/../config/db.php';
+
     $stmt = $conn->prepare(
         "SELECT role FROM users
          WHERE id = ? AND session_token = ?"
     );
+
     $stmt->bind_param(
         "is",
         $_SESSION['user_id'],
         $_SESSION['session_token']
     );
-    $stmt->execute();
-    $user = $stmt->get_result()->fetch_assoc();
 
+    $stmt->execute();
+
+    $user = $stmt->get_result()->fetch_assoc();
     $stmt->close();
-    session_unset();
-    session_destroy();
-    session_start();
+
+    if ($user) {
+
+        // Keep the existing session!
+        $destination = match ($user['role']) {
+            'admin' => '/inv/admin/index.php',
+            'user' => '/inv/users/dashboard.php',
+            'pending' => '/inv/public/pending.php',
+            default => null
+        };
+
+        if ($destination !== null) {
+            header("Location: $destination");
+            exit;
+        }
+    } else {
+
+        // Only destroy the session if authentication is invalid
+        session_unset();
+        session_destroy();
+        session_start();
+    }
 }
+
 $loginUrl = '/inv/handlers/google_auth.php';
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
 
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register Student Account</title>
+    <title>Employee & Inventory Management</title>
     <link rel="icon" href="images/system/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="css/login.css">
 </head>
@@ -40,33 +67,39 @@ $loginUrl = '/inv/handlers/google_auth.php';
     <div class="login-container">
         <div class="right-side">
             <div class="login-form">
-                <h2>Register Student Account</h2>
+
+                <div class="system-brand">
+                    <h1>IMS</h1>
+                </div>
+
+                <h2>Welcome Back</h2>
+
+                <div class="system-description">
+                    Employee & Inventory Management System
+                </div>
+
                 <a
                     id="googleLoginBtn"
                     href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>"
                     class="btn-google">
                     Login with Google
                 </a>
+
                 <div class="info-text">
-                    Please login using your Google account
-                    to access your student portal.
+                    Sign in with your authorized Google account.
                 </div>
+
                 <?php if (isset($_GET['error'])): ?>
                     <p class="error-message">
-                        <?php
-                        echo htmlspecialchars(
-                            $_GET['error'],
-                            ENT_QUOTES,
-                            'UTF-8'
-                        );
-                        ?>
+                        <?= htmlspecialchars($_GET['error'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
                 <?php endif; ?>
+
             </div>
         </div>
     </div>
-    <script src="js/login.index.js"></script>
 
+    <script src="js/login.index.js"></script>
 </body>
 
 </html>

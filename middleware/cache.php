@@ -1,15 +1,29 @@
 
 <?php
-function includeAndCache($filePath)
+function includeAndCache(string $filePath): bool
 {
-    $cacheTime = 86400;
-    global $cacheTime;
+    $cacheTime = 86400; // 24 hours
+
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
     $absolutePath = realpath($filePath);
-    if (!isset($_SESSION['cached_content'][$absolutePath]) || (time() - $_SESSION['cached_content'][$absolutePath]['time'] > $cacheTime)) {
+
+    if ($absolutePath === false || !is_file($absolutePath)) {
+        return false;
+    }
+
+    if (
+        !isset($_SESSION['cached_content'][$absolutePath]) ||
+        (time() - $_SESSION['cached_content'][$absolutePath]['time'] > $cacheTime)
+    ) {
         ob_start();
-        include($filePath);
-        $content = ob_get_contents();
-        ob_end_clean();
+
+        include $absolutePath;
+
+        $content = ob_get_clean();
+
         $_SESSION['cached_content'][$absolutePath] = [
             'content' => $content,
             'time' => time()
@@ -17,5 +31,8 @@ function includeAndCache($filePath)
     } else {
         $content = $_SESSION['cached_content'][$absolutePath]['content'];
     }
+
     echo $content;
+
+    return true;
 }

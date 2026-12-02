@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --fb-blue: #0866ff;
+    --fb-blue-hover: #075ce5;
+    --fb-bg: #f0f2f5;
+    --fb-white: #ffffff;
+    --fb-text: #1c1e21;
+    --fb-secondary: #65676b;
+    --fb-border: #dddfe2;
+    --fb-error: #e41e3f;
+    --fb-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Global */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--fb-bg);
+    color: var(--fb-text);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+/* Login Container */
+.login-container {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Right Side */
+.right-side {
+    width: 100%;
+}
+
+/* Login Card */
+.login-form {
+    width: 100%;
+    background: var(--fb-white);
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: var(--fb-shadow);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Heading */
+.login-form h2 {
+    width: 100%;
+    color: var(--fb-text);
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 25px;
+    line-height: 1.4;
+}
+
+/* Google Login Button */
+.btn-google {
+    width: 100%;
+    min-height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--fb-blue);
+    color: var(--fb-white);
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+
+    padding: 12px 18px;
+    transition: all 0.2s ease;
+}
+
+.btn-google:hover {
+    background: var(--fb-blue-hover);
+    box-shadow: 0 3px 8px rgba(8, 102, 255, 0.25);
+}
+
+.btn-google:active {
+    transform: scale(0.98);
+}
+
+/* Information Text */
+.info-text {
+    width: 100%;
+    margin-top: 20px;
+
+    color: var(--fb-secondary);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* Error Message */
+.error-message {
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px;
+
+    background: #ffebe9;
+    color: var(--fb-error);
+
+    border: 1px solid #ffd5d2;
+    border-radius: 7px;
+
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .login-container {
+        max-width: 100%;
+    }
+
+    .login-form {
+        padding: 25px 20px;
+        border-radius: 10px;
+    }
+
+    .login-form h2 {
+        font-size: 21px;
+    }
+
+    .btn-google {
+        font-size: 14px;
+        min-height: 48px;
+    }
+
+    .info-text {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .login-form {
+        padding: 20px 15px;
+    }
+
+    .login-form h2 {
+        font-size: 19px;
+    }
+}

@@ -1,99 +1,124 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
+ @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap');
 
-body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f4f6f9;
-    padding: 20px;
-}
+ * {
+     margin: 0;
+     padding: 0;
+     box-sizing: border-box;
+     font-family: 'Roboto', Arial, sans-serif;
+ }
 
-.pending-container {
-    width: 100%;
-    max-width: 450px;
-    background: #ffffff;
-    padding: 40px 30px;
-    border-radius: 12px;
-    text-align: center;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
-}
+ body {
+     min-height: 100vh;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     background: #f0f2f5;
+     padding: 20px;
+     color: #1c1e21;
+ }
 
-.icon {
-    width: 85px;
-    height: 85px;
-    margin: 0 auto 25px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fff4db;
-    color: #d99a16;
-    border-radius: 50%;
-    font-size: 42px;
-}
+ .pending-container {
+     width: 100%;
+     max-width: 450px;
+     background: #ffffff;
+     padding: 40px 30px;
+     border-radius: 10px;
+     text-align: center;
+     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+ }
 
-h1 {
-    color: #222;
-    font-size: 25px;
-    margin-bottom: 15px;
-}
+ .icon {
+     width: 85px;
+     height: 85px;
+     margin: 0 auto 25px;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     background: #fff4db;
+     color: #d99a16;
+     border-radius: 50%;
+     font-size: 42px;
+ }
 
-.status {
-    display: inline-block;
-    padding: 7px 16px;
-    background: #fff4db;
-    color: #a87508;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
+ h1 {
+     color: #1c1e21;
+     font-size: 24px;
+     font-weight: 700;
+     margin-bottom: 15px;
+ }
 
-.message {
-    color: #666;
-    font-size: 14px;
-    line-height: 1.8;
-    margin-bottom: 25px;
-}
+ .status {
+     display: inline-block;
+     padding: 7px 16px;
+     background: #fff4db;
+     color: #a87508;
+     border-radius: 20px;
+     font-size: 12px;
+     font-weight: 700;
+     margin-bottom: 20px;
+     text-transform: uppercase;
+     letter-spacing: 0.5px;
+ }
 
-.notice {
-    background: #f7f8fa;
-    border-left: 4px solid #d99a16;
-    padding: 14px;
-    text-align: left;
-    color: #555;
-    font-size: 13px;
-    line-height: 1.6;
-    border-radius: 5px;
-    margin-bottom: 25px;
-}
+ .message {
+     color: #65676b;
+     font-size: 14px;
+     font-weight: 400;
+     line-height: 1.8;
+     margin-bottom: 25px;
+ }
 
-.logout-btn {
-    display: inline-block;
-    width: 100%;
-    padding: 13px;
-    background: #333;
-    color: #fff;
-    text-decoration: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    transition: background 0.2s;
-}
+ .notice {
+     background: #f0f2f5;
+     border-left: 4px solid #0866ff;
+     padding: 14px;
+     text-align: left;
+     color: #65676b;
+     font-size: 13px;
+     line-height: 1.7;
+     border-radius: 5px;
+     margin-bottom: 25px;
+ }
 
-.logout-btn:hover {
-    background: #555;
-}
+ .notice strong {
+     color: #1c1e21;
+     font-weight: 700;
+ }
 
-.footer {
-    margin-top: 22px;
-    color: #999;
-    font-size: 12px;
-}
+ .logout-btn {
+     display: inline-block;
+     width: 100%;
+     padding: 13px;
+     background: #0866ff;
+     color: #ffffff;
+     text-decoration: none;
+     border-radius: 6px;
+     font-size: 14px;
+     font-weight: 700;
+     transition: background 0.2s ease;
+ }
+
+ .logout-btn:hover {
+     background: #075ce5;
+ }
+
+ .logout-btn:active {
+     transform: scale(0.98);
+ }
+
+ .footer {
+     margin-top: 22px;
+     color: #8a8d91;
+     font-size: 12px;
+     font-weight: 400;
+ }
+
+ @media (max-width: 480px) {
+     .pending-container {
+         padding: 30px 22px;
+     }
+
+     h1 {
+         font-size: 21px;
+     }
+ }
