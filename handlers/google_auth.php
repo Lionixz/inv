@@ -35,8 +35,8 @@ if (isset($_SESSION['user_id'], $_SESSION['session_token'])) {
 
         // Redirect according to existing account role
         $destination = match ($row['role']) {
-            'admin' => '../admin/index.php',
-            'user' => '../users/account.php',
+            'admin' => '../admin/dashboard.php',
+            'user' => '../users/dashboard.php',
             'pending' => '../public/pending.php',
             default => '../public/index.php'
         };
@@ -197,10 +197,10 @@ if (isset($_GET['code'])) {
 
         // Redirect according to account role
         $destination = match ($role) {
-            'admin' => '../admin/index.php',
+            'admin' => '../admin/dashboard.php',
             'user' => '../users/dashboard.php',
             'pending' => '../public/pending.php',
-            default => '../public/dashboard.php'
+            default => '../public/index.php'
         };
 
         redirectTo($destination);

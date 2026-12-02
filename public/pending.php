@@ -32,24 +32,24 @@ $stmt->close();
 if (!$user) {
     session_unset();
     session_destroy();
-    header('Location: index.php');
+    header('Location: ../public/index.php');
     exit;
 }
 
 // Redirect if admin has approved the account
 if ($user['role'] === 'user') {
-    header('Location: ../users/index.php');
+    header('Location: ../users/dashboard.php');
     exit;
 }
 
 if ($user['role'] === 'admin') {
-    header('Location: ../admin/index.php');
+    header('Location: ../admin/dashboard.php');
     exit;
 }
 
 // Only pending accounts can access this page
 if ($user['role'] !== 'pending') {
-    header('Location: index.php');
+    header('Location: ../public/index.php');
     exit;
 }
 

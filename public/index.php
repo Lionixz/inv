@@ -28,7 +28,7 @@ if (!empty($_SESSION['user_id']) && !empty($_SESSION['session_token'])) {
 
         // Keep the existing session!
         $destination = match ($user['role']) {
-            'admin' => '/inv/admin/index.php',
+            'admin' => '/inv/admin/dashboard.php',
             'user' => '/inv/users/dashboard.php',
             'pending' => '/inv/public/pending.php',
             default => null
@@ -58,9 +58,14 @@ $loginUrl = '/inv/handlers/google_auth.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Employee & Inventory Management</title>
-    <link rel="icon" href="images/system/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="css/login.css">
+
+    <!-- Favicon -->
+    <link rel="icon" href="/inv/public/images/system/favicon.ico" type="image/x-icon">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/inv/public/css/login.css">
 </head>
 
 <body>

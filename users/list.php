@@ -8,13 +8,13 @@ require_once '../config/db.php';
 <html lang="en">
 
 <head>
-    <?php includeAndCache('../includes/head.php'); ?>
+    <?php includeAndCache('../includes/user_head.php'); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <link rel="stylesheet" href="../public/css/user_index.css">
 </head>
 
 <body>
-    <?php includeAndCache('../includes/sidebar.php'); ?>
+    <?php includeAndCache('../includes/user_sidebar.php'); ?>
     <main>
         <div class="container">
             <h1>User list</h1>
@@ -23,6 +23,6 @@ require_once '../config/db.php';
     </main>
 </body>
 
-<?php includeAndCache('../includes/footer.php'); ?>
+<?php includeAndCache('../includes/user_footer.php'); ?>
 
 </html>

@@ -19,11 +19,13 @@ include(__DIR__ . "/../config/db.php");
     <?php includeAndCache('../includes/admin_sidebar.php'); ?>
     <main>
         <div class="container">
-
+            hi
         </div>
     </main>
 
-    <script src="../public/js/admin_index.js"></script>
 </body>
+
+
+<?php includeAndCache('../includes/admin_footer.php'); ?>
 
 </html>
