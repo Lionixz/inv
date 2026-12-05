@@ -19,7 +19,7 @@ include(__DIR__ . "/../config/db.php");
     <?php includeAndCache('../includes/admin_sidebar.php'); ?>
     <main>
         <div class="container">
-            hi
+            admin dashboard
         </div>
     </main>
 

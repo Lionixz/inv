@@ -1,20 +1,36 @@
 
 <?php
+
 session_start();
+
 $client = require __DIR__ . '/../config/config.php';
 $conn = require __DIR__ . '/../config/db.php';
-// Redirect helper
+
+/*
+|--------------------------------------------------------------------------
+| Redirect Helper
+|--------------------------------------------------------------------------
+*/
+
 function redirectTo(string $url): never
 {
     header("Location: $url");
     exit;
 }
 
-// Check existing authenticated session
-if (isset($_SESSION['user_id'], $_SESSION['session_token'])) {
+/*
+|--------------------------------------------------------------------------
+| Check Existing Authenticated Session
+|--------------------------------------------------------------------------
+*/
 
+if (
+    !empty($_SESSION['user_id']) &&
+    !empty($_SESSION['session_token'])
+) {
     $stmt = $conn->prepare(
-        "SELECT role FROM users
+        "SELECT role
+         FROM users
          WHERE id = ? AND session_token = ?"
     );
 
@@ -26,14 +42,12 @@ if (isset($_SESSION['user_id'], $_SESSION['session_token'])) {
 
     $stmt->execute();
 
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
+    $row = $stmt->get_result()->fetch_assoc();
 
     $stmt->close();
 
     if ($row) {
 
-        // Redirect according to existing account role
         $destination = match ($row['role']) {
             'admin' => '../admin/dashboard.php',
             'user' => '../users/dashboard.php',
@@ -44,16 +58,41 @@ if (isset($_SESSION['user_id'], $_SESSION['session_token'])) {
         redirectTo($destination);
     }
 
-    // Invalid session: clear PHP session
+    // Invalid session
     session_unset();
     session_destroy();
     session_start();
 }
 
-// Handle Google OAuth callback
+/*
+|--------------------------------------------------------------------------
+| Handle Google OAuth Errors
+|--------------------------------------------------------------------------
+*/
+
+if (isset($_GET['error'])) {
+
+    error_log(
+        'Google OAuth Error: ' . $_GET['error']
+    );
+
+    redirectTo('../public/index.php?error=google_login_failed');
+}
+
+/*
+|--------------------------------------------------------------------------
+| Handle Google OAuth Callback
+|--------------------------------------------------------------------------
+*/
+
 if (isset($_GET['code'])) {
 
-    // Validate OAuth state
+    /*
+    |--------------------------------------------------------------------------
+    | Validate OAuth State
+    |--------------------------------------------------------------------------
+    */
+
     $receivedState = $_GET['state'] ?? '';
     $storedState = $_SESSION['oauth_state'] ?? '';
 
@@ -73,8 +112,15 @@ if (isset($_GET['code'])) {
 
     try {
 
-        // Exchange authorization code for access token
-        $token = $client->fetchAccessTokenWithAuthCode($_GET['code']);
+        /*
+        |--------------------------------------------------------------------------
+        | Exchange Authorization Code
+        |--------------------------------------------------------------------------
+        */
+
+        $token = $client->fetchAccessTokenWithAuthCode(
+            $_GET['code']
+        );
 
         if (!empty($token['error'])) {
             throw new RuntimeException(
@@ -84,126 +130,477 @@ if (isset($_GET['code'])) {
 
         $client->setAccessToken($token);
 
-        // Retrieve Google account information
+        /*
+        |--------------------------------------------------------------------------
+        | Retrieve Google Account Information
+        |--------------------------------------------------------------------------
+        */
+
         $oauth = new Google\Service\Oauth2($client);
+
         $googleUser = $oauth->userinfo->get();
 
         $googleId = $googleUser->id;
-        $name = $googleUser->name;
-        $email = $googleUser->email;
-        $picture = $googleUser->picture;
+        $name = trim($googleUser->name ?? '');
+        $email = strtolower(trim($googleUser->email ?? ''));
+        $picture = $googleUser->picture ?? null;
 
-        if (empty($googleId) || empty($email)) {
+        $emailVerified = $googleUser->getVerifiedEmail();
+
+        // Require verified Google email
+        if (
+            empty($googleId) ||
+            empty($email) ||
+            !$emailVerified
+        ) {
             throw new RuntimeException(
-                'Google account information is incomplete.'
+                'Google account email is missing or not verified.'
             );
         }
 
         $now = date('Y-m-d H:i:s');
 
-        // Find existing account by Google ID
-        $stmt = $conn->prepare(
-            "SELECT id, role FROM users WHERE google_id = ?"
-        );
+        /*
+        |--------------------------------------------------------------------------
+        | Start Database Transaction
+        |--------------------------------------------------------------------------
+        */
 
-        $stmt->bind_param("s", $googleId);
-        $stmt->execute();
+        $conn->begin_transaction();
 
-        $result = $stmt->get_result();
-        $user = $result->fetch_assoc();
+        try {
 
-        $stmt->close();
+            $userId = null;
+            $role = null;
+            $employee = null;
+            $user = null;
 
-        if (!$user) {
-
-            // Create new account with pending approval
-            $role = 'pending';
+            /*
+            |--------------------------------------------------------------------------
+            | STEP 1: Find Existing User by Google ID
+            |--------------------------------------------------------------------------
+            */
 
             $stmt = $conn->prepare(
-                "INSERT INTO users
-                (google_id, name, email, picture, role, last_seen)
-                VALUES (?, ?, ?, ?, ?, ?)"
+                "SELECT id, role, email
+                 FROM users
+                 WHERE google_id = ?
+                 LIMIT 1
+                 FOR UPDATE"
             );
 
-            $stmt->bind_param(
-                "ssssss",
-                $googleId,
-                $name,
-                $email,
-                $picture,
-                $role,
-                $now
-            );
+            $stmt->bind_param("s", $googleId);
 
             $stmt->execute();
 
-            $userId = $conn->insert_id;
+            $user = $stmt->get_result()->fetch_assoc();
 
             $stmt->close();
-        } else {
 
-            // Update existing account without changing its role
-            $userId = (int) $user['id'];
-            $role = $user['role'];
+            /*
+            |--------------------------------------------------------------------------
+            | STEP 2: Find Employee by Gmail
+            |--------------------------------------------------------------------------
+            |
+            | Admin-created employee records are stored in employees.
+            | Only active employees can automatically access the system.
+            |
+            */
+
+            $stmt = $conn->prepare(
+                "SELECT id, user_id, status
+                 FROM employees
+                 WHERE email = ?
+                 LIMIT 1
+                 FOR UPDATE"
+            );
+
+            $stmt->bind_param("s", $email);
+
+            $stmt->execute();
+
+            $employee = $stmt->get_result()->fetch_assoc();
+
+            $stmt->close();
+
+            // Prevent inactive employees from logging in
+            if (
+                $employee &&
+                $employee['status'] !== 'active'
+            ) {
+                throw new RuntimeException(
+                    'Your employee account is inactive. Contact the administrator.'
+                );
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | STEP 3: Existing Google Account
+            |--------------------------------------------------------------------------
+            */
+
+            if ($user) {
+
+                $userId = (int) $user['id'];
+                $role = $user['role'];
+
+                // Do not allow unknown roles
+                if (!in_array(
+                    $role,
+                    ['admin', 'user', 'pending'],
+                    true
+                )) {
+                    throw new RuntimeException(
+                        'Invalid account role.'
+                    );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Automatically Approve Pre-Registered Employees
+                |--------------------------------------------------------------------------
+                |
+                | Pending accounts become user accounts if their Gmail
+                | matches an active employee registered by admin.
+                |
+                | Admin accounts are never downgraded.
+                |
+                */
+
+                if ($employee && $role === 'pending') {
+                    $role = 'user';
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Link Employee to User
+                |--------------------------------------------------------------------------
+                */
+
+                if ($employee) {
+
+                    $employeeUserId = $employee['user_id'];
+
+                    if (
+                        $employeeUserId !== null &&
+                        (int) $employeeUserId !== $userId
+                    ) {
+                        throw new RuntimeException(
+                            'This employee is already linked to another account.'
+                        );
+                    }
+
+                    $stmt = $conn->prepare(
+                        "UPDATE employees
+                         SET user_id = ?
+                         WHERE id = ?
+                         AND (user_id IS NULL OR user_id = ?)"
+                    );
+
+                    $stmt->bind_param(
+                        "iii",
+                        $userId,
+                        $employee['id'],
+                        $userId
+                    );
+
+                    $stmt->execute();
+                    $stmt->close();
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Update Existing User Information
+                |--------------------------------------------------------------------------
+                */
+
+                $stmt = $conn->prepare(
+                    "UPDATE users
+                     SET name = ?,
+                         email = ?,
+                         picture = ?,
+                         role = ?,
+                         last_seen = ?
+                     WHERE id = ?"
+                );
+
+                $stmt->bind_param(
+                    "sssssi",
+                    $name,
+                    $email,
+                    $picture,
+                    $role,
+                    $now,
+                    $userId
+                );
+
+                $stmt->execute();
+                $stmt->close();
+            } else {
+
+                /*
+                |--------------------------------------------------------------------------
+                | STEP 4: No Google ID Found
+                |--------------------------------------------------------------------------
+                |
+                | Check whether the Gmail already exists in users.
+                | This supports accounts created before Google login.
+                |
+                */
+
+                $stmt = $conn->prepare(
+                    "SELECT id, google_id, role
+                     FROM users
+                     WHERE email = ?
+                     LIMIT 1
+                     FOR UPDATE"
+                );
+
+                $stmt->bind_param("s", $email);
+
+                $stmt->execute();
+
+                $existingEmail = $stmt->get_result()->fetch_assoc();
+
+                $stmt->close();
+
+                if ($existingEmail) {
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Existing Email Account
+                    |--------------------------------------------------------------------------
+                    */
+
+                    if (
+                        !empty($existingEmail['google_id']) &&
+                        $existingEmail['google_id'] !== $googleId
+                    ) {
+                        throw new RuntimeException(
+                            'This email is already linked to another Google account.'
+                        );
+                    }
+
+                    $userId = (int) $existingEmail['id'];
+
+                    $role = $existingEmail['role'];
+
+                    if (!in_array(
+                        $role,
+                        ['admin', 'user', 'pending'],
+                        true
+                    )) {
+                        throw new RuntimeException(
+                            'Invalid account role.'
+                        );
+                    }
+
+                    // Approve only pending accounts matching employees
+                    if ($employee && $role === 'pending') {
+                        $role = 'user';
+                    }
+
+                    $stmt = $conn->prepare(
+                        "UPDATE users
+                         SET google_id = ?,
+                             name = ?,
+                             picture = ?,
+                             role = ?,
+                             last_seen = ?
+                         WHERE id = ?"
+                    );
+
+                    $stmt->bind_param(
+                        "sssssi",
+                        $googleId,
+                        $name,
+                        $picture,
+                        $role,
+                        $now,
+                        $userId
+                    );
+
+                    $stmt->execute();
+                    $stmt->close();
+                } else {
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | STEP 5: Create New User
+                    |--------------------------------------------------------------------------
+                    |
+                    | Active employee Gmail = user
+                    | Unregistered Gmail = pending
+                    |
+                    */
+
+                    $role = $employee ? 'user' : 'pending';
+
+                    $stmt = $conn->prepare(
+                        "INSERT INTO users
+                         (
+                             google_id,
+                             name,
+                             email,
+                             picture,
+                             role,
+                             last_seen
+                         )
+                         VALUES (?, ?, ?, ?, ?, ?)"
+                    );
+
+                    $stmt->bind_param(
+                        "ssssss",
+                        $googleId,
+                        $name,
+                        $email,
+                        $picture,
+                        $role,
+                        $now
+                    );
+
+                    $stmt->execute();
+
+                    $userId = $conn->insert_id;
+
+                    $stmt->close();
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | STEP 6: Connect Employee to User
+                |--------------------------------------------------------------------------
+                */
+
+                if ($employee) {
+
+                    if (
+                        $employee['user_id'] !== null &&
+                        (int) $employee['user_id'] !== $userId
+                    ) {
+                        throw new RuntimeException(
+                            'Employee is already connected to another account.'
+                        );
+                    }
+
+                    $stmt = $conn->prepare(
+                        "UPDATE employees
+                         SET user_id = ?
+                         WHERE id = ?
+                         AND (user_id IS NULL OR user_id = ?)"
+                    );
+
+                    $stmt->bind_param(
+                        "iii",
+                        $userId,
+                        $employee['id'],
+                        $userId
+                    );
+
+                    $stmt->execute();
+
+                    if ($stmt->affected_rows === 0) {
+
+                        // Verify that the existing link belongs to this user
+                        $stmt->close();
+
+                        $stmt = $conn->prepare(
+                            "SELECT id
+                             FROM employees
+                             WHERE id = ? AND user_id = ?"
+                        );
+
+                        $stmt->bind_param(
+                            "ii",
+                            $employee['id'],
+                            $userId
+                        );
+
+                        $stmt->execute();
+
+                        $linked = $stmt->get_result()->fetch_assoc();
+
+                        $stmt->close();
+
+                        if (!$linked) {
+                            throw new RuntimeException(
+                                'Unable to link employee account.'
+                            );
+                        }
+                    } else {
+                        $stmt->close();
+                    }
+                }
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | STEP 7: Generate Secure Session Token
+            |--------------------------------------------------------------------------
+            */
+
+            $sessionToken = bin2hex(random_bytes(32));
 
             $stmt = $conn->prepare(
                 "UPDATE users
-                 SET name = ?, email = ?, picture = ?, last_seen = ?
+                 SET session_token = ?
                  WHERE id = ?"
             );
 
             $stmt->bind_param(
-                "ssssi",
-                $name,
-                $email,
-                $picture,
-                $now,
+                "si",
+                $sessionToken,
                 $userId
             );
 
             $stmt->execute();
             $stmt->close();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Commit Database Changes
+            |--------------------------------------------------------------------------
+            */
+
+            $conn->commit();
+
+            /*
+            |--------------------------------------------------------------------------
+            | STEP 8: Regenerate PHP Session
+            |--------------------------------------------------------------------------
+            */
+
+            session_regenerate_id(true);
+
+            $_SESSION['user_id'] = $userId;
+            $_SESSION['google_id'] = $googleId;
+            $_SESSION['user_name'] = $name;
+            $_SESSION['user_email'] = $email;
+            $_SESSION['user_picture'] = $picture;
+            $_SESSION['session_token'] = $sessionToken;
+            $_SESSION['role'] = $role;
+
+            /*
+            |--------------------------------------------------------------------------
+            | STEP 9: Redirect According to Role
+            |--------------------------------------------------------------------------
+            */
+
+            $destination = match ($role) {
+                'admin' => '../admin/dashboard.php',
+                'user' => '../users/dashboard.php',
+                'pending' => '../public/pending.php',
+                default => '../public/index.php'
+            };
+
+            redirectTo($destination);
+        } catch (Throwable $e) {
+
+            // Roll back incomplete database operations
+            $conn->rollback();
+
+            throw $e;
         }
-
-        // Regenerate secure PHP session
-        session_regenerate_id(true);
-
-        // Generate a new secure session token
-        $sessionToken = bin2hex(random_bytes(32));
-
-        $stmt = $conn->prepare(
-            "UPDATE users
-             SET session_token = ?
-             WHERE id = ?"
-        );
-
-        $stmt->bind_param(
-            "si",
-            $sessionToken,
-            $userId
-        );
-
-        $stmt->execute();
-        $stmt->close();
-
-        // Store authenticated user information
-        $_SESSION['user_id'] = $userId;
-        $_SESSION['google_id'] = $googleId;
-        $_SESSION['user_name'] = $name;
-        $_SESSION['user_email'] = $email;
-        $_SESSION['user_picture'] = $picture;
-        $_SESSION['session_token'] = $sessionToken;
-        $_SESSION['role'] = $role;
-
-        // Redirect according to account role
-        $destination = match ($role) {
-            'admin' => '../admin/dashboard.php',
-            'user' => '../users/dashboard.php',
-            'pending' => '../public/pending.php',
-            default => '../public/index.php'
-        };
-
-        redirectTo($destination);
     } catch (Throwable $e) {
 
         error_log(
@@ -218,7 +615,12 @@ if (isset($_GET['code'])) {
     }
 }
 
-// Start Google OAuth login
+/*
+|--------------------------------------------------------------------------
+| Start Google OAuth Login
+|--------------------------------------------------------------------------
+*/
+
 if (!isset($_GET['code'])) {
 
     // Generate CSRF protection state
@@ -228,6 +630,6 @@ if (!isset($_GET['code'])) {
 
     $client->setState($state);
 
-    // Redirect user to Google
+    // Redirect to Google login
     redirectTo($client->createAuthUrl());
 }
