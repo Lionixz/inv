@@ -1,6 +1,6 @@
 <?php
 $currentPage = $_SERVER['PHP_SELF'];
-$isListActive = (strpos($currentPage, '/admin/list.php') !== false);
+$isListActive = (strpos($currentPage, '/admin/dashboard.php') !== false);
 ?>
 
 <nav id="sidebar">
@@ -32,53 +32,6 @@ $isListActive = (strpos($currentPage, '/admin/list.php') !== false);
             </a>
         </li>
 
-        <!-- List Dropdown -->
-        <li>
-            <button onclick="toggleSubMenu(this)"
-                class="dropdown-btn <?= (strpos($currentPage, '/admin/list.php') !== false) ? 'active' : '' ?>">
-
-                <!-- List Icon -->
-                <svg xmlns="http://www.w3.org/2000/svg"
-                    height="24px" viewBox="0 -960 960 960" width="24px"
-                    fill="#e3e3e3">
-                    <path d="M320-240h480v-80H320v80Zm0-200h480v-80H320v80Zm0-200h480v-80H320v80ZM160-240q17 0 28.5-11.5T200-280q0-17-11.5-28.5T160-320q-17 0-28.5 11.5T120-280q0 17 11.5 28.5T160-240Zm0-200q17 0 28.5-11.5T200-480q0-17-11.5-28.5T160-520q-17 0-28.5 11.5T120-480q0 17 11.5 28.5T160-440Zm0-200q17 0 28.5-11.5T200-680q0-17-11.5-28.5T160-720q-17 0-28.5 11.5T120-680q0 17 11.5 28.5T160-640Z" />
-                </svg>
-
-                <span>List</span>
-
-                <!-- Dropdown Arrow -->
-                <svg xmlns="http://www.w3.org/2000/svg"
-                    height="24px" viewBox="0 -960 960 960" width="24px"
-                    fill="#e8eaed">
-                    <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
-                </svg>
-            </button>
-
-            <ul class="sub-menu">
-                <div>
-                    <li>
-                        <a href="../admin/list.php">View List</a>
-                    </li>
-                </div>
-            </ul>
-            <ul class="sub-menu">
-                <div>
-                    <li>
-                        <a href="../admin/edit.php">Edit List</a>
-                    </li>
-                </div>
-            </ul>
-            <ul class="sub-menu">
-                <div>
-                    <li>
-                        <a href="../admin/delete.php">Delete List</a>
-                    </li>
-                </div>
-            </ul>
-        </li>
-
-
-
 
         <!-- Account Dropdown -->
         <li>
@@ -106,10 +59,17 @@ $isListActive = (strpos($currentPage, '/admin/list.php') !== false);
             <ul class="sub-menu">
                 <div>
                     <li>
-                        <a href="../admin/account.php">View Account</a>
+                        <a href="../admin/view.php">View Account</a>
+                    </li>
+                    <li>
+                        <a href="../admin/edit.php">Edit Account</a>
+                    </li>
+                    <li>
+                        <a href="../admin/delete.php">Delete Account</a>
                     </li>
                 </div>
             </ul>
+
         </li>
 
         <!-- Settings -->

@@ -1,7 +1,7 @@
 <?php
-include_once('../middleware/checkSession.php');
-include_once('../middleware/cache.php');
-include(__DIR__ . "/../config/db.php");
+include_once __DIR__ . '/../middleware/checkSession.php';
+include_once __DIR__ . '/../middleware/cache.php';
+include __DIR__ . '/../config/db.php';
 ?>
 
 <!DOCTYPE html>
@@ -10,22 +10,26 @@ include(__DIR__ . "/../config/db.php");
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Applicants List</title>
+
+    <title>Admin Dashboard</title>
+
     <?php includeAndCache('../includes/admin_head.php'); ?>
-    <link rel="stylesheet" href="../public/css/admin_index.css">
+
+    <link rel="stylesheet" href="../public/css/index.css">
 </head>
 
 <body>
-    <?php includeAndCache('../includes/admin_sidebar.php'); ?>
+
+    <?php include __DIR__ . '/../includes/admin_sidebar.php'; ?>
+
     <main>
         <div class="container">
-            admin dashboard
+            Admin Dashboard
         </div>
     </main>
 
+    <?php includeAndCache('../includes/admin_footer.php'); ?>
+
 </body>
-
-
-<?php includeAndCache('../includes/admin_footer.php'); ?>
 
 </html>
