@@ -2,7 +2,6 @@
 
 session_start();
 
-$conn = require __DIR__ . '/../config/db.php';
 
 // Ensure user is logged in
 if (!isset($_SESSION['user_id'], $_SESSION['session_token'])) {

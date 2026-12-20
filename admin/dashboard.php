@@ -1,6 +1,5 @@
 <?php
 include_once __DIR__ . '/../middleware/checkSession.php';
-include_once __DIR__ . '/../middleware/cache.php';
 include __DIR__ . '/../config/db.php';
 ?>
 
@@ -13,7 +12,7 @@ include __DIR__ . '/../config/db.php';
 
     <title>Admin Dashboard</title>
 
-    <?php includeAndCache('../includes/admin_head.php'); ?>
+    <?php include __DIR__ . '/../includes/admin_head.php'; ?>
 
     <link rel="stylesheet" href="../public/css/index.css">
 </head>
@@ -28,7 +27,7 @@ include __DIR__ . '/../config/db.php';
         </div>
     </main>
 
-    <?php includeAndCache('../includes/admin_footer.php'); ?>
+    <?php include __DIR__ . '/../includes/admin_footer.php'; ?>
 
 </body>
 

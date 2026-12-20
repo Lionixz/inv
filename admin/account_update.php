@@ -17,7 +17,6 @@ $stmt = $conn->prepare("
         u.email AS google_email,
         u.picture,
         u.role,
-
         a.id AS account_id,
         a.user_id AS account_user_id,
         a.employee_no,
@@ -118,12 +117,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = "Update preparation failed: " . $conn->error;
             } else {
 
+                $employee_email = $account['employee_email'] ?? '';
+
                 $update->bind_param(
                     "ssssssssssi",
                     $employee_no,
                     $last_name,
                     $first_name,
                     $surname,
+                    $employee_email,
                     $phone,
                     $department,
                     $position,
@@ -165,6 +167,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = "Insert preparation failed: " . $conn->error;
             } else {
 
+                $employee_email = $account['google_email'];
+
                 $insert->bind_param(
                     "issssssssss",
                     $user_id,
@@ -172,6 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $last_name,
                     $first_name,
                     $surname,
+                    $employee_email,
                     $phone,
                     $department,
                     $position,
@@ -234,7 +239,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Escape output
-function e($value)
+function e(mixed $value): string
 {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
