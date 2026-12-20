@@ -92,6 +92,17 @@ body {
     gap: 1em;
 }
 
+
+
+#sidebar .dropdown-btn.active {
+    color: var(--accent-clr);
+    background-color: var(--hover-clr);
+}
+
+#sidebar .dropdown-btn.active svg:first-child {
+    fill: var(--accent-clr);
+}
+
 .dropdown-btn {
     width: 100%;
     text-align: left;

@@ -15,7 +15,7 @@ include __DIR__ . '/../config/db.php';
 
     <?php includeAndCache('../includes/admin_head.php'); ?>
 
-    <link rel="stylesheet" href="../public/css/admin_index.css">
+    <link rel="stylesheet" href="../public/css/index.css">
 </head>
 
 <body>

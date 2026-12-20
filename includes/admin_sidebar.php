@@ -1,6 +1,10 @@
 <?php
 $currentPage = $_SERVER['PHP_SELF'];
-$isListActive = (strpos($currentPage, '/admin/dashboard.php') !== false);
+
+$isAccountActive = (
+    strpos($currentPage, '/admin/account_view.php') !== false ||
+    strpos($currentPage, '/admin/account_update.php') !== false
+);
 ?>
 
 <nav id="sidebar">
@@ -32,11 +36,10 @@ $isListActive = (strpos($currentPage, '/admin/dashboard.php') !== false);
             </a>
         </li>
 
-
         <!-- Account Dropdown -->
         <li>
             <button onclick="toggleSubMenu(this)"
-                class="dropdown-btn <?= (strpos($currentPage, '/admin/account.php') !== false) ? 'active' : '' ?>">
+                class="dropdown-btn <?= $isAccountActive ? 'active' : '' ?>">
 
                 <!-- Account Icon -->
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -59,13 +62,10 @@ $isListActive = (strpos($currentPage, '/admin/dashboard.php') !== false);
             <ul class="sub-menu">
                 <div>
                     <li>
-                        <a href="../admin/view.php">View Account</a>
+                        <a href="../admin/account_view.php">View</a>
                     </li>
                     <li>
-                        <a href="../admin/edit.php">Edit Account</a>
-                    </li>
-                    <li>
-                        <a href="../admin/delete.php">Delete Account</a>
+                        <a href="../admin/account_update.php">Edit</a>
                     </li>
                 </div>
             </ul>
