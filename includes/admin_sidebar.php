@@ -2,7 +2,7 @@
 $currentPage = $_SERVER['PHP_SELF'];
 
 $isAccountActive = (
-    strpos($currentPage, '/admin/account_view.php') !== false ||
+    strpos($currentPage, '/admin/account_list.php') !== false ||
     strpos($currentPage, '/admin/account_update.php') !== false
 );
 ?>
@@ -62,7 +62,7 @@ $isAccountActive = (
             <ul class="sub-menu">
                 <div>
                     <li>
-                        <a href="../admin/account_view.php">View</a>
+                        <a href="../admin/account_list.php">List</a>
                     </li>
                     <li>
                         <a href="../admin/account_update.php">Edit</a>

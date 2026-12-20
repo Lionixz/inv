@@ -172,7 +172,7 @@ if (isset($_GET['code'])) {
 
             $userId = null;
             $role = null;
-            $employee = null;
+            $account = null;
             $user = null;
 
             /*
@@ -199,17 +199,17 @@ if (isset($_GET['code'])) {
 
             /*
             |--------------------------------------------------------------------------
-            | STEP 2: Find Employee by Gmail
+            | STEP 2: Find account by Gmail
             |--------------------------------------------------------------------------
             |
-            | Admin-created employee records are stored in employees.
-            | Only active employees can automatically access the system.
+            | Admin-created account records are stored in accounts.
+            | Only active accounts can automatically access the system.
             |
             */
 
             $stmt = $conn->prepare(
                 "SELECT id, user_id, status
-                 FROM employees
+                 FROM account
                  WHERE email = ?
                  LIMIT 1
                  FOR UPDATE"
@@ -219,17 +219,17 @@ if (isset($_GET['code'])) {
 
             $stmt->execute();
 
-            $employee = $stmt->get_result()->fetch_assoc();
+            $account = $stmt->get_result()->fetch_assoc();
 
             $stmt->close();
 
-            // Prevent inactive employees from logging in
+            // Prevent inactive accounts from logging in
             if (
-                $employee &&
-                $employee['status'] !== 'active'
+                $account &&
+                $account['status'] !== 'active'
             ) {
                 throw new RuntimeException(
-                    'Your employee account is inactive. Contact the administrator.'
+                    'Your account account is inactive. Contact the administrator.'
                 );
             }
 
@@ -257,41 +257,41 @@ if (isset($_GET['code'])) {
 
                 /*
                 |--------------------------------------------------------------------------
-                | Automatically Approve Pre-Registered Employees
+                | Automatically Approve Pre-Registered accounts
                 |--------------------------------------------------------------------------
                 |
                 | Pending accounts become user accounts if their Gmail
-                | matches an active employee registered by admin.
+                | matches an active account registered by admin.
                 |
                 | Admin accounts are never downgraded.
                 |
                 */
 
-                if ($employee && $role === 'pending') {
+                if ($account && $role === 'pending') {
                     $role = 'user';
                 }
 
                 /*
                 |--------------------------------------------------------------------------
-                | Link Employee to User
+                | Link account to User
                 |--------------------------------------------------------------------------
                 */
 
-                if ($employee) {
+                if ($account) {
 
-                    $employeeUserId = $employee['user_id'];
+                    $accountUserId = $account['user_id'];
 
                     if (
-                        $employeeUserId !== null &&
-                        (int) $employeeUserId !== $userId
+                        $accountUserId !== null &&
+                        (int) $accountUserId !== $userId
                     ) {
                         throw new RuntimeException(
-                            'This employee is already linked to another account.'
+                            'This account is already linked to another account.'
                         );
                     }
 
                     $stmt = $conn->prepare(
-                        "UPDATE employees
+                        "UPDATE account
                          SET user_id = ?
                          WHERE id = ?
                          AND (user_id IS NULL OR user_id = ?)"
@@ -300,7 +300,7 @@ if (isset($_GET['code'])) {
                     $stmt->bind_param(
                         "iii",
                         $userId,
-                        $employee['id'],
+                        $account['id'],
                         $userId
                     );
 
@@ -395,8 +395,8 @@ if (isset($_GET['code'])) {
                         );
                     }
 
-                    // Approve only pending accounts matching employees
-                    if ($employee && $role === 'pending') {
+                    // Approve only pending accounts matching accounts
+                    if ($account && $role === 'pending') {
                         $role = 'user';
                     }
 
@@ -429,12 +429,12 @@ if (isset($_GET['code'])) {
                     | STEP 5: Create New User
                     |--------------------------------------------------------------------------
                     |
-                    | Active employee Gmail = user
+                    | Active account Gmail = user
                     | Unregistered Gmail = pending
                     |
                     */
 
-                    $role = $employee ? 'user' : 'pending';
+                    $role = $account ? 'user' : 'pending';
 
                     $stmt = $conn->prepare(
                         "INSERT INTO users
@@ -468,23 +468,23 @@ if (isset($_GET['code'])) {
 
                 /*
                 |--------------------------------------------------------------------------
-                | STEP 6: Connect Employee to User
+                | STEP 6: Connect account to User
                 |--------------------------------------------------------------------------
                 */
 
-                if ($employee) {
+                if ($account) {
 
                     if (
-                        $employee['user_id'] !== null &&
-                        (int) $employee['user_id'] !== $userId
+                        $account['user_id'] !== null &&
+                        (int) $account['user_id'] !== $userId
                     ) {
                         throw new RuntimeException(
-                            'Employee is already connected to another account.'
+                            'account is already connected to another account.'
                         );
                     }
 
                     $stmt = $conn->prepare(
-                        "UPDATE employees
+                        "UPDATE account
                          SET user_id = ?
                          WHERE id = ?
                          AND (user_id IS NULL OR user_id = ?)"
@@ -493,7 +493,7 @@ if (isset($_GET['code'])) {
                     $stmt->bind_param(
                         "iii",
                         $userId,
-                        $employee['id'],
+                        $account['id'],
                         $userId
                     );
 
@@ -506,13 +506,13 @@ if (isset($_GET['code'])) {
 
                         $stmt = $conn->prepare(
                             "SELECT id
-                             FROM employees
+                             FROM account
                              WHERE id = ? AND user_id = ?"
                         );
 
                         $stmt->bind_param(
                             "ii",
-                            $employee['id'],
+                            $account['id'],
                             $userId
                         );
 
@@ -524,7 +524,7 @@ if (isset($_GET['code'])) {
 
                         if (!$linked) {
                             throw new RuntimeException(
-                                'Unable to link employee account.'
+                                'Unable to link account account.'
                             );
                         }
                     } else {
