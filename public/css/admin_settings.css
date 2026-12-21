@@ -1,0 +1,297 @@
+/* =====================================
+   SETTINGS PAGE
+===================================== */
+
+.settings-intro {
+    margin-bottom: 22px;
+}
+
+.settings-intro h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--text-clr, #1c1e21);
+}
+
+.settings-intro p {
+    font-size: 14px;
+    color: #65676b;
+    margin: 0;
+}
+
+
+/* =====================================
+   SETTINGS CATEGORY TABS
+===================================== */
+
+.settings-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    background: #ffffff;
+    border: 1px solid #e4e6eb;
+    border-radius: 10px;
+
+    padding: 10px;
+    margin-bottom: 22px;
+}
+
+.settings-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 12px 18px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: transparent;
+    color: #65676b;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.settings-tab i {
+    font-size: 15px;
+}
+
+.settings-tab:hover {
+    background: #f0f2f5;
+    color: #1877f2;
+}
+
+.settings-tab.active {
+    background: #1877f2;
+    color: #ffffff;
+}
+
+.settings-tab:focus-visible {
+    outline: 2px solid #1877f2;
+    outline-offset: 3px;
+}
+
+
+/* =====================================
+   SETTINGS PANELS
+===================================== */
+
+.settings-panel {
+    display: none;
+    animation: settingsFade 0.2s ease;
+}
+
+.settings-panel.active {
+    display: block;
+}
+
+@keyframes settingsFade {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =====================================
+   SETTINGS SECTION
+===================================== */
+
+.settings-section {
+    background: #ffffff;
+    border: 1px solid #e4e6eb;
+    border-radius: 10px;
+
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 20px;
+}
+
+.settings-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1c1e21;
+    margin: 0 0 5px;
+}
+
+.settings-header p {
+    font-size: 13px;
+    color: #65676b;
+    margin: 0;
+}
+
+
+/* =====================================
+   ADD BUTTON
+===================================== */
+
+.settings-section .btn-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    background: #1877f2;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 7px;
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+.settings-section .btn-add:hover {
+    background: #166fe5;
+}
+
+
+/* =====================================
+   TABLE RESPONSIVENESS
+===================================== */
+
+.settings-section .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.settings-section table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.settings-section th {
+    background: #f7f8fa;
+    color: #65676b;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+
+    padding: 13px 15px;
+    white-space: nowrap;
+}
+
+.settings-section td {
+    padding: 13px 15px;
+    font-size: 13px;
+    color: #1c1e21;
+
+    border-bottom: 1px solid #e4e6eb;
+}
+
+.settings-section tbody tr:hover {
+    background: #f7f8fa;
+}
+
+.settings-section tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =====================================
+   ACTION BUTTONS
+===================================== */
+
+.settings-section .btn-update,
+.settings-section .btn-delete {
+    display: inline-block;
+    padding: 7px 11px;
+
+    border: none;
+    border-radius: 5px;
+
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.settings-section .btn-update {
+    background: #e7f3ff;
+    color: #1877f2;
+}
+
+.settings-section .btn-update:hover {
+    background: #d6eaff;
+}
+
+.settings-section .btn-delete {
+    background: #ffebe9;
+    color: #e53935;
+}
+
+.settings-section .btn-delete:hover {
+    background: #ffdad6;
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .settings-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .settings-tab {
+        width: 100%;
+        padding: 11px 8px;
+        font-size: 13px;
+    }
+
+    .settings-section {
+        padding: 15px;
+    }
+
+    .settings-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .settings-section .btn-add {
+        width: 100%;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .settings-tab {
+        font-size: 12px;
+        gap: 6px;
+    }
+
+    .settings-tab i {
+        font-size: 13px;
+    }
+}

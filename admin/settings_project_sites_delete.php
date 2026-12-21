@@ -1,13 +1,13 @@
 
 <?php
 include_once __DIR__ . '/../middleware/checkSession.php';
-include __DIR__ . '/../config/db.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Only allow POST requests
+include __DIR__ . '/../config/db.php';
+// Allow POST requests only
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: settings.php");
     exit;
@@ -18,14 +18,18 @@ if (
     empty($_SESSION['csrf_token']) ||
     !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')
 ) {
-    die('Invalid request. Please refresh the page.');
+    header("Location: settings.php?error=invalid_request");
+    exit;
 }
 
-// Validate site ID
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+// Get project site ID
+$site_id = filter_var(
+    $_POST['site_id'] ?? '',
+    FILTER_VALIDATE_INT
+);
 
-if (!$id || $id < 1) {
-    header("Location: settings.php?error=invalid_id");
+if (!$site_id) {
+    header("Location: settings.php?error=invalid_project_site");
     exit;
 }
 
@@ -40,21 +44,18 @@ if (!$stmt) {
     exit;
 }
 
-$stmt->bind_param("i", $id);
-
+$stmt->bind_param("i", $site_id);
 if ($stmt->execute()) {
-
     if ($stmt->affected_rows > 0) {
         $stmt->close();
         header("Location: settings.php?success=project_site_deleted");
         exit;
     }
-
     $stmt->close();
-    header("Location: settings.php?error=site_not_found");
+    header("Location: settings.php?error=project_site_not_found");
     exit;
 } else {
     $stmt->close();
-    header("Location: settings.php?error=project_site_in_use");
+    header("Location: settings.php?error=delete_failed");
     exit;
 }

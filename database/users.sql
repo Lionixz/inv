@@ -42,9 +42,26 @@ CREATE TABLE positions (
 );
 
 
-
 CREATE TABLE project_sites (
     site_id INT AUTO_INCREMENT PRIMARY KEY,
-    site_name VARCHAR(100) NOT NULL UNIQUE,
+     client_id INT NOT NULL, 
+    project_name VARCHAR(150) NOT NULL,
+    location VARCHAR(255) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE clients (
+    client_id INT AUTO_INCREMENT PRIMARY KEY,
+    project_id VARCHAR(150) NOT NULL,
+    client_name VARCHAR(150) NOT NULL,
+    company_name VARCHAR(150),
+    contact_person VARCHAR(100),
+    contact_number VARCHAR(20),
+    contact_email VARCHAR(100),
+    address VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+    
