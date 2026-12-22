@@ -323,7 +323,7 @@ $project = $conn->query("
                             <p>Manage company departments and organizational structure.</p>
                         </div>
 
-                        <a href="<?= BASE_URL ?>admin/departments_create.php"
+                        <a href="<?= BASE_URL ?>admin/departments/create.php"
                             class="btn-add">
 
                             <i class="fa-solid fa-plus"></i>
@@ -359,13 +359,13 @@ $project = $conn->query("
 
                                             <td>
 
-                                                <a href="<?= BASE_URL ?>admin/departments_update.php?id=<?= (int)$row['department_id'] ?>"
+                                                <a href="<?= BASE_URL ?>admin/departments/update.php?id=<?= (int)$row['department_id'] ?>"
                                                     class="btn-update">
                                                     Update
                                                 </a>
 
                                                 <form method="POST"
-                                                    action="<?= BASE_URL ?>admin/departments_delete.php"
+                                                    action="<?= BASE_URL ?>admin/departments/delete.php"
                                                     style="display:inline;"
                                                     onsubmit="return confirm('Are you sure you want to delete this department?');">
 
@@ -413,7 +413,7 @@ $project = $conn->query("
                             <p>Manage employee job titles and positions.</p>
                         </div>
 
-                        <a href="<?= BASE_URL ?>admin/positions_create.php"
+                        <a href="<?= BASE_URL ?>admin/positions/create.php"
                             class="btn-add">
 
                             <i class="fa-solid fa-plus"></i>
@@ -449,13 +449,13 @@ $project = $conn->query("
 
                                             <td>
 
-                                                <a href="<?= BASE_URL ?>admin/positions_update.php?id=<?= (int)$row['position_id'] ?>"
+                                                <a href="<?= BASE_URL ?>admin/positions/update.php?id=<?= (int)$row['position_id'] ?>"
                                                     class="btn-update">
                                                     Update
                                                 </a>
 
                                                 <form method="POST"
-                                                    action="<?= BASE_URL ?>admin/positions_delete.php"
+                                                    action="<?= BASE_URL ?>admin/positions/delete.php"
                                                     style="display:inline;"
                                                     onsubmit="return confirm('Are you sure you want to delete this position?');">
 
