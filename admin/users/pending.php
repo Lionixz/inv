@@ -56,13 +56,13 @@ if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_byt
                                 <td><?= htmlspecialchars(ucfirst($row['role']), ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= !empty($row['user_created_at']) ? htmlspecialchars(date('M d, Y h:i A', strtotime($row['user_created_at'])), ENT_QUOTES, 'UTF-8') : '—' ?></td>
                                 <td>
-                                    <form action="<?= BASE_URL ?>admin/accounts/approved.php" method="POST" onsubmit="return confirm('Are you sure you want to approve this account?');">
+                                    <form action="<?= BASE_URL ?>admin/users/approved.php" method="POST" onsubmit="return confirm('Are you sure you want to approve this account?');">
                                         <input type="hidden" name="user_id" value="<?= (int)$row['user_id'] ?>">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                         <button type="submit">Approve</button>
                                     </form>
 
-                                    <form action="<?= BASE_URL ?>admin/accounts/delete.php" method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
+                                    <form action="<?= BASE_URL ?>admin/users/pending_delete.php" method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
                                         <input type="hidden" name="user_id" value="<?= (int)$row['user_id'] ?>">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                         <button type="submit">Delete</button>

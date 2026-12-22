@@ -102,7 +102,7 @@ function formatDate(?string $date): string
                 <?php endif; ?>
 
                 <a href="<?= BASE_URL ?>admin/accounts/update.php?user_id=<?= (int)$user['user_id'] ?>">Update Employee</a>
-                <a href="<?= BASE_URL ?>admin/accounts/list.php">Back to Account List</a>
+                <a href="<?= BASE_URL ?>admin/users/list.php">Back to Account List</a>
             </section>
         </div>
     </main>

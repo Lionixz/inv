@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../middleware/checkSession.php';
 
 // Only Accept POST Requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ' . BASE_URL . 'admin/accounts/pending.php');
+    header('Location: ' . BASE_URL . 'admin/users/pending.php');
     exit;
 }
 
@@ -53,9 +53,9 @@ $stmt->close();
 
 // Redirect
 if ($approved) {
-    header('Location: ' . BASE_URL . 'admin/accounts/list.php?success=approved');
+    header('Location: ' . BASE_URL . 'admin/users/list.php?success=approved');
     exit;
 }
 
-header('Location: ' . BASE_URL . 'admin/accounts/pending.php?error=not_found');
+header('Location: ' . BASE_URL . 'admin/users/pending.php?error=not_found');
 exit;

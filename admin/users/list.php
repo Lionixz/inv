@@ -26,7 +26,6 @@ $stmt = $conn->prepare("
     LEFT JOIN accounts AS a
         ON u.id = a.user_id
     WHERE u.role != 'pending'
-      AND u.deleted_at IS NULL
     ORDER BY u.id DESC
 ");
 
@@ -34,11 +33,6 @@ if (!$stmt) {
     die("Query preparation failed: " . $conn->error);
 }
 
-$stmt->execute();
-$accounts = $stmt->get_result();
-if (!$stmt) {
-    die("Query preparation failed: " . $conn->error);
-}
 $stmt->execute();
 $accounts = $stmt->get_result();
 
@@ -117,13 +111,10 @@ if (empty($_SESSION['csrf_token'])) {
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <a href="<?= BASE_URL ?>admin/accounts/view.php?user_id=<?= (int)$row['user_id'] ?>">View</a>
+                                        <a href="<?= BASE_URL ?>admin/users/view.php?user_id=<?= (int)$row['user_id'] ?>">View</a>
                                         <a href="<?= BASE_URL ?>admin/accounts/update.php?user_id=<?= (int)$row['user_id'] ?>">Update</a>
-                                        <form action="<?= BASE_URL ?>admin/accounts/delete.php" method="POST" onsubmit="return confirm('Are you sure you want to delete this employee?');">
-                                            <input type="hidden" name="user_id" value="<?= (int)$row['user_id'] ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                                            <button type="submit">Delete</button>
-                                        </form>
+                                        <a href="<?= BASE_URL ?>admin/accounts/delete.php?user_id=<?= (int) $row['user_id'] ?>">
+                                            <a href="<?= BASE_URL ?>admin/accounts/delete.php?user_id=<?= (int)$row['user_id'] ?>">Delete</a>
                                     </td>
                                 </tr>
                             <?php endwhile; ?>
