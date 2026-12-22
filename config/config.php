@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -8,13 +7,17 @@ $dotenv->load();
 
 $baseUrl = rtrim($_ENV['BASE_URL'], '/') . '/';
 
+if (!defined('BASE_URL')) {
+    define('BASE_URL', $baseUrl);
+}
+
 $client = new Google_Client();
 
 $client->setClientId($_ENV['GOOGLE_CLIENT_ID']);
 $client->setClientSecret($_ENV['GOOGLE_CLIENT_SECRET']);
 
 $client->setRedirectUri(
-    $baseUrl . 'handlers/google_auth.php'
+    BASE_URL . 'handlers/google_auth.php'
 );
 
 $client->addScope('email');

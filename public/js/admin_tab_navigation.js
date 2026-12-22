@@ -1,4 +1,6 @@
 
+// this is the code for the admin tab navigation in the settings page. 
+// It listens for clicks on the tabs and toggles the active state of the tabs and panels accordingly.
 document.addEventListener('DOMContentLoaded', function () {
 
     const tabs = document.querySelectorAll('.settings-tab');

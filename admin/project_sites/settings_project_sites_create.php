@@ -1,11 +1,12 @@
 <?php
-include_once __DIR__ . '/../middleware/checkSession.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-include __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../../middleware/checkSession.php';
+require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../config/db.php';
 
 // Generate CSRF token
 if (empty($_SESSION['csrf_token'])) {
@@ -121,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-                            header("Location: settings.php?success=project_site_added");
+                            header("Location: " . BASE_URL . "admin/settings.php?success=project_site_added");
                             exit;
                         }
 
@@ -144,19 +145,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Project Site</title>
-
-    <?php include __DIR__ . '/../includes/admin_head.php'; ?>
-
-    <link rel="stylesheet" href="../public/css/index.css">
+    <?php include __DIR__ . '/../../includes/admin_head.php'; ?>
+    <link rel="stylesheet" href="<?= BASE_URL ?>public/css/index.css">
 </head>
 
 <body>
-
-    <?php include __DIR__ . '/../includes/admin_sidebar.php'; ?>
-
+    <?php include __DIR__ . '../../../includes/admin_sidebar.php'; ?>
     <main>
         <div class="container">
-
             <div class="page-header">
                 <h2>Add Project Site</h2>
                 <p>Create a new project site and assign it to a client.</p>
@@ -174,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     No clients are available. Please add a client first.
                 </p>
 
-                <a href="settings_clients_create.php" class="btn-add">
+                <a href="<?= BASE_URL ?>admin/settings_clients_create.php" class="btn-add">
                     Add Client
                 </a>
 
@@ -268,7 +264,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         Save Project Site
                     </button>
 
-                    <a href="settings.php" class="btn-cancel">
+                    <a href="<?= BASE_URL ?>admin/settings.php" class="btn-cancel">
                         Cancel
                     </a>
 
@@ -279,7 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </main>
 
-    <?php include __DIR__ . '/../includes/admin_footer.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin_footer.php'; ?>
 
     <script>
         const startDate = document.getElementById('start_date');

@@ -1,3 +1,1 @@
-<footer>
-    <script src="../public/js/admin_sidebar.js"></script>
-</footer>
+<script src="<?= BASE_URL ?>public/js/admin_sidebar.js" defer></script>

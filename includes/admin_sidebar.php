@@ -1,6 +1,6 @@
 <?php
+require_once __DIR__ . '/../config/config.php';
 $currentPage = $_SERVER['PHP_SELF'];
-
 $isAccountActive = (
     strpos($currentPage, '/admin/account_list.php') !== false ||
     strpos($currentPage, '/admin/account_update.php') !== false
@@ -26,7 +26,7 @@ $isAccountActive = (
 
         <!-- Dashboard -->
         <li class="<?= (strpos($currentPage, '/admin/dashboard.php') !== false) ? 'active' : '' ?>">
-            <a href="../admin/dashboard.php">
+            <a href="<?= BASE_URL ?>admin/dashboard.php">
                 <svg xmlns="http://www.w3.org/2000/svg"
                     height="24px" viewBox="0 -960 960 960" width="24px"
                     fill="#e3e3e3">
@@ -62,10 +62,10 @@ $isAccountActive = (
             <ul class="sub-menu">
                 <div>
                     <li>
-                        <a href="../admin/account_list.php">List</a>
+                        <a href="<?= BASE_URL ?>admin/account_list.php">List</a>
                     </li>
                     <li>
-                        <a href="../admin/account_update.php">Edit</a>
+                        <a href="<?= BASE_URL ?>admin/account_update.php">Edit</a>
                     </li>
                 </div>
             </ul>
@@ -74,7 +74,7 @@ $isAccountActive = (
 
         <!-- Settings -->
         <li class="<?= (strpos($currentPage, '/admin/settings.php') !== false) ? 'active' : '' ?>">
-            <a href="../admin/settings.php">
+            <a href="<?= BASE_URL ?>admin/settings.php">
                 <svg xmlns="http://www.w3.org/2000/svg"
                     height="24px" viewBox="0 -960 960 960" width="24px"
                     fill="#e3e3e3">
@@ -86,7 +86,7 @@ $isAccountActive = (
 
         <!-- Logout -->
         <li>
-            <a href="../handlers/logout.php">
+            <a href="<?= BASE_URL ?>handlers/logout.php">
                 <svg xmlns="http://www.w3.org/2000/svg"
                     height="24px" viewBox="0 -960 960 960" width="24px"
                     fill="#e3e3e3">

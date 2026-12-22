@@ -1,12 +1,12 @@
 <?php
 
-include_once __DIR__ . '/../middleware/checkSession.php';
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-include __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../../middleware/checkSession.php';
+require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../config/db.php';
 
 // =====================================
 // GENERATE CSRF TOKEN
@@ -16,23 +16,19 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-$error = '';
-$clients = [];
-$project = null;
-
 // =====================================
-// GET SITE ID
+// GET PROJECT SITE ID
 // =====================================
 
-$site_id = filter_var(
-    $_GET['id'] ?? $_POST['site_id'] ?? '',
-    FILTER_VALIDATE_INT
-);
+$site_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$site_id || $site_id <= 0) {
-    header("Location: settings.php?error=invalid_project_site");
+    header("Location: " . BASE_URL . "admin/settings.php?error=invalid_site");
     exit;
 }
+
+$error = '';
+$clients = [];
 
 // =====================================
 // FETCH PROJECT SITE
@@ -54,17 +50,17 @@ $stmt->bind_param("i", $site_id);
 $stmt->execute();
 
 $result = $stmt->get_result();
-$project = $result->fetch_assoc();
+$project_site = $result->fetch_assoc();
 
 $stmt->close();
 
-if (!$project) {
-    header("Location: settings.php?error=project_site_not_found");
+if (!$project_site) {
+    header("Location: " . BASE_URL . "admin/settings.php?error=site_not_found");
     exit;
 }
 
 // =====================================
-// FETCH CLIENTS
+// FETCH AVAILABLE CLIENTS
 // =====================================
 
 $result = $conn->query("
@@ -85,8 +81,7 @@ if ($result) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // CSRF VALIDATION
-
+    // Verify CSRF token
     if (
         empty($_SESSION['csrf_token']) ||
         !hash_equals(
@@ -107,7 +102,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $start_date = trim($_POST['start_date'] ?? '');
         $end_date = trim($_POST['end_date'] ?? '');
 
-        // REQUIRED FIELDS
+        // =====================================
+        // VALIDATE REQUIRED FIELDS
+        // =====================================
 
         if (
             !$client_id ||
@@ -124,7 +121,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Project name or location exceeds the allowed length.';
         } else {
 
+            // =====================================
             // VALIDATE DATES
+            // =====================================
 
             $start = DateTime::createFromFormat('!Y-m-d', $start_date);
             $end = DateTime::createFromFormat('!Y-m-d', $end_date);
@@ -137,11 +136,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ) {
                 $error = 'Please enter valid project dates.';
             } elseif ($end < $start) {
-
                 $error = 'End date cannot be earlier than start date.';
             } else {
 
-                // VERIFY CLIENT
+                // =====================================
+                // CONFIRM CLIENT EXISTS
+                // =====================================
 
                 $check = $conn->prepare("
                     SELECT client_id
@@ -162,7 +162,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'Selected client does not exist.';
                 } else {
 
+                    // =====================================
                     // UPDATE PROJECT SITE
+                    // =====================================
 
                     $update = $conn->prepare("
                         UPDATE project_sites
@@ -191,12 +193,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $update->close();
 
-                            $_SESSION['csrf_token'] = bin2hex(
-                                random_bytes(32)
-                            );
+                            // Regenerate CSRF token
+                            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
                             header(
-                                "Location: settings.php?success=project_site_updated"
+                                "Location: " .
+                                    BASE_URL .
+                                    "admin/settings.php?success=project_site_updated"
                             );
 
                             exit;
@@ -219,11 +222,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // FORM VALUES
 // =====================================
 
-$form_client_id = $_POST['client_id'] ?? $project['client_id'];
-$form_project_name = $_POST['project_name'] ?? $project['project_name'];
-$form_location = $_POST['location'] ?? $project['location'];
-$form_start_date = $_POST['start_date'] ?? $project['start_date'];
-$form_end_date = $_POST['end_date'] ?? $project['end_date'];
+// Keep submitted values if validation fails
+$form_client_id = $_POST['client_id'] ?? $project_site['client_id'];
+$form_project_name = $_POST['project_name'] ?? $project_site['project_name'];
+$form_location = $_POST['location'] ?? $project_site['location'];
+$form_start_date = $_POST['start_date'] ?? $project_site['start_date'];
+$form_end_date = $_POST['end_date'] ?? $project_site['end_date'];
 
 ?>
 
@@ -231,21 +235,19 @@ $form_end_date = $_POST['end_date'] ?? $project['end_date'];
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Update Project Site</title>
 
-    <?php include __DIR__ . '/../includes/admin_head.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin_head.php'; ?>
 
-    <link rel="stylesheet" href="../public/css/index.css">
-
+    <link rel="stylesheet" href="<?= BASE_URL ?>public/css/index.css">
 </head>
 
 <body>
 
-    <?php include __DIR__ . '/../includes/admin_sidebar.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin_sidebar.php'; ?>
 
     <main>
 
@@ -253,7 +255,7 @@ $form_end_date = $_POST['end_date'] ?? $project['end_date'];
 
             <div class="page-header">
                 <h2>Update Project Site</h2>
-                <p>Update project site information and assigned client.</p>
+                <p>Edit project site information and assigned client.</p>
             </div>
 
             <?php if ($error !== ''): ?>
@@ -270,7 +272,7 @@ $form_end_date = $_POST['end_date'] ?? $project['end_date'];
                     No clients are available. Please add a client first.
                 </p>
 
-                <a href="settings_clients_create.php" class="btn-add">
+                <a href="<?= BASE_URL ?>admin/settings_clients_create.php" class="btn-add">
                     Add Client
                 </a>
 
@@ -280,17 +282,8 @@ $form_end_date = $_POST['end_date'] ?? $project['end_date'];
 
                     <input
                         type="hidden"
-                        name="site_id"
-                        value="<?= (int)$site_id ?>">
-
-                    <input
-                        type="hidden"
                         name="csrf_token"
-                        value="<?= htmlspecialchars(
-                                    $_SESSION['csrf_token'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>">
+                        value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
                     <div class="form-group">
 
@@ -298,9 +291,7 @@ $form_end_date = $_POST['end_date'] ?? $project['end_date'];
 
                         <select id="client_id" name="client_id" required>
 
-                            <option value="">
-                                Select Client / Company
-                            </option>
+                            <option value="">Select Client / Company</option>
 
                             <?php foreach ($clients as $client): ?>
 
@@ -325,98 +316,117 @@ $form_end_date = $_POST['end_date'] ?? $project['end_date'];
                                 </option>
 
                             <?php endforeach; ?>
+
                         </select>
+
                     </div>
+
                     <div class="form-group">
+
                         <label for="project_name">Project Name</label>
+
                         <input
                             type="text"
                             id="project_name"
                             name="project_name"
                             maxlength="150"
-                            value="<?= htmlspecialchars(
-                                        $form_project_name,
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>"
+                            value="<?= htmlspecialchars($form_project_name, ENT_QUOTES, 'UTF-8') ?>"
                             placeholder="Enter project name"
                             required>
+
                     </div>
+
                     <div class="form-group">
+
                         <label for="location">Project Location</label>
+
                         <input
                             type="text"
                             id="location"
                             name="location"
                             maxlength="255"
-                            value="<?= htmlspecialchars(
-                                        $form_location,
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>"
+                            value="<?= htmlspecialchars($form_location, ENT_QUOTES, 'UTF-8') ?>"
                             placeholder="Enter project location"
                             required>
+
                     </div>
+
                     <div class="form-group">
+
                         <label for="start_date">Start Date</label>
+
                         <input
                             type="date"
                             id="start_date"
                             name="start_date"
-                            value="<?= htmlspecialchars(
-                                        $form_start_date,
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>"
+                            value="<?= htmlspecialchars($form_start_date, ENT_QUOTES, 'UTF-8') ?>"
                             required>
+
                     </div>
+
                     <div class="form-group">
+
                         <label for="end_date">End Date</label>
+
                         <input
                             type="date"
                             id="end_date"
                             name="end_date"
-                            value="<?= htmlspecialchars(
-                                        $form_end_date,
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>"
+                            value="<?= htmlspecialchars($form_end_date, ENT_QUOTES, 'UTF-8') ?>"
                             required>
 
                     </div>
+
                     <button type="submit" class="btn-add">
                         Update Project Site
                     </button>
-                    <a href="settings.php" class="btn-cancel">
+
+                    <a href="<?= BASE_URL ?>admin/settings.php" class="btn-cancel">
                         Cancel
                     </a>
+
                 </form>
+
             <?php endif; ?>
+
         </div>
+
     </main>
 
-    <?php include __DIR__ . '/../includes/admin_footer.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin_footer.php'; ?>
+
     <script>
         const startDate = document.getElementById('start_date');
         const endDate = document.getElementById('end_date');
+
         if (startDate && endDate) {
+
             startDate.addEventListener('change', function() {
+
                 endDate.min = this.value;
+
                 if (endDate.value && endDate.value < this.value) {
                     endDate.value = '';
                 }
+
             });
+
             endDate.addEventListener('change', function() {
+
                 startDate.max = this.value;
+
             });
+
             if (startDate.value) {
                 endDate.min = startDate.value;
             }
+
             if (endDate.value) {
                 startDate.max = endDate.value;
             }
         }
     </script>
+
 </body>
 
 </html>
