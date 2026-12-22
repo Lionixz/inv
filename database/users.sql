@@ -42,9 +42,9 @@ CREATE TABLE positions (
 );
 
 
-CREATE TABLE project_sites (
+CREATE TABLE project (
     site_id INT AUTO_INCREMENT PRIMARY KEY,
-     client_id INT NOT NULL, 
+    client_id INT NOT NULL, 
     project_name VARCHAR(150) NOT NULL,
     location VARCHAR(255) NOT NULL,
     start_date DATE NOT NULL,
@@ -54,7 +54,6 @@ CREATE TABLE project_sites (
 
 CREATE TABLE clients (
     client_id INT AUTO_INCREMENT PRIMARY KEY,
-    project_id VARCHAR(150) NOT NULL,
     client_name VARCHAR(150) NOT NULL,
     company_name VARCHAR(150),
     contact_person VARCHAR(100),

@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
 
                     $stmt = $conn->prepare("
-                        INSERT INTO project_sites (
+                        INSERT INTO project (
                             client_id,
                             project_name,
                             location,

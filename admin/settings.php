@@ -63,7 +63,7 @@ $clients = $conn->query("
 // FETCH PROJECT SITES
 // =====================================
 
-$project_sites = $conn->query("
+$project = $conn->query("
     SELECT
         ps.site_id,
         ps.client_id,
@@ -74,7 +74,7 @@ $project_sites = $conn->query("
         ps.created_at,
         c.client_name,
         c.company_name
-    FROM project_sites ps
+    FROM project ps
     LEFT JOIN clients c ON ps.client_id = c.client_id
     ORDER BY ps.site_id DESC
 ");
@@ -117,7 +117,7 @@ $project_sites = $conn->query("
 
                 <button type="button"
                     class="settings-tab active"
-                    data-target="project-sites"
+                    data-target="project"
                     aria-selected="true">
 
                     <i class="fa-solid fa-location-dot"></i>
@@ -157,36 +157,25 @@ $project_sites = $conn->query("
 
             </nav>
 
-
             <!-- ===================================== -->
-            <!-- PROJECT SITE MANAGEMENT -->
+            <!-- PROJECT MANAGEMENT -->
             <!-- ===================================== -->
 
-            <div id="project-sites" class="settings-panel active">
-
+            <div id="project" class="settings-panel active">
                 <section class="settings-section">
-
                     <div class="settings-header">
-
                         <div>
-                            <h2>Project Site Management</h2>
+                            <h2>Project Management</h2>
                             <p>Manage project locations, schedules, and assigned clients.</p>
                         </div>
-
-                        <a href="<?= BASE_URL ?>admin/project_sites/settings_project_sites_create.php"
+                        <a href="<?= BASE_URL ?>admin/project/create.php"
                             class="btn-add">
-
                             <i class="fa-solid fa-plus"></i>
                             Add Project Site
-
                         </a>
-
                     </div>
-
                     <div class="table-wrapper">
-
                         <table>
-
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -201,106 +190,74 @@ $project_sites = $conn->query("
                             </thead>
 
                             <tbody>
-
-                                <?php if ($project_sites && $project_sites->num_rows > 0): ?>
-
-                                    <?php while ($row = $project_sites->fetch_assoc()): ?>
-
+                                <?php if ($project && $project->num_rows > 0): ?>
+                                    <?php while ($row = $project->fetch_assoc()): ?>
                                         <tr>
-
                                             <td><?= (int)$row['site_id'] ?></td>
-
                                             <td><?= e($row['project_name']) ?></td>
-
                                             <td><?= e($row['company_name']) ?></td>
-
                                             <td><?= e($row['client_name']) ?></td>
-
                                             <td><?= e($row['location']) ?></td>
-
                                             <td><?= e($row['start_date']) ?></td>
-
                                             <td><?= e($row['end_date']) ?></td>
-
                                             <td>
-
-                                                <a href="<?= BASE_URL ?>admin/project_sites/settings_project_sites_update.php?id=<?= (int)$row['site_id'] ?>"
+                                                <a href="<?= BASE_URL ?>admin/project/update.php?id=<?= (int)$row['site_id'] ?>"
                                                     class="btn-update">
                                                     Update
                                                 </a>
-
                                                 <form method="POST"
-                                                    action="<?= BASE_URL ?>admin/project_sites/settings_project_sites_delete.php"
+                                                    action="<?= BASE_URL ?>admin/project/delete.php"
                                                     onsubmit="return confirm('Are you sure you want to delete this project site?');">
-
                                                     <input type="hidden"
                                                         name="site_id"
                                                         value="<?= (int)$row['site_id'] ?>">
-
                                                     <input type="hidden"
                                                         name="csrf_token"
                                                         value="<?= e($_SESSION['csrf_token']) ?>">
-
                                                     <button type="submit" class="btn-delete">
                                                         Delete
                                                     </button>
-
                                                 </form>
-
                                             </td>
-
                                         </tr>
-
                                     <?php endwhile; ?>
-
                                 <?php else: ?>
-
                                     <tr>
                                         <td colspan="8">No project sites found.</td>
                                     </tr>
-
                                 <?php endif; ?>
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </section>
-
             </div>
 
 
             <!-- ===================================== -->
             <!-- CLIENT MANAGEMENT -->
             <!-- ===================================== -->
-
             <div id="clients" class="settings-panel">
-
                 <section class="settings-section">
-
                     <div class="settings-header">
-
                         <div>
                             <h2>Client Management</h2>
                             <p>Manage client information and company contacts.</p>
                         </div>
 
-                        <a href="<?= BASE_URL ?>admin/settings_clients_create.php"
+                        <a href="<?= BASE_URL ?>admin/project/create.php"
                             class="btn-add">
-
                             <i class="fa-solid fa-plus"></i>
-                            Add Client
-
+                            Add Project Site
                         </a>
 
+                        <a href="<?= BASE_URL ?>admin/clients/create.php"
+                            class="btn-add">
+                            <i class="fa-solid fa-plus"></i>
+                            Add Client
+                        </a>
                     </div>
-
                     <div class="table-wrapper">
-
                         <table>
-
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -313,77 +270,48 @@ $project_sites = $conn->query("
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-
                             <tbody>
-
                                 <?php if ($clients && $clients->num_rows > 0): ?>
-
                                     <?php while ($row = $clients->fetch_assoc()): ?>
-
                                         <tr>
-
                                             <td><?= (int)$row['client_id'] ?></td>
-
                                             <td><?= e($row['client_name']) ?></td>
-
                                             <td><?= e($row['company_name']) ?></td>
-
                                             <td><?= e($row['contact_person']) ?></td>
-
                                             <td><?= e($row['contact_number']) ?></td>
-
                                             <td><?= e($row['contact_email']) ?></td>
-
                                             <td><?= e($row['address']) ?></td>
-
                                             <td>
-
-                                                <a href="<?= BASE_URL ?>admin/settings_clients_update.php?id=<?= (int)$row['client_id'] ?>"
+                                                <a href="<?= BASE_URL ?>admin/clients/update.php?id=<?= (int)$row['client_id'] ?>"
                                                     class="btn-update">
                                                     Update
                                                 </a>
-
                                                 <form method="POST"
-                                                    action="<?= BASE_URL ?>admin/settings_clients_delete.php"
+                                                    action="<?= BASE_URL ?>admin/clients/delete.php"
                                                     style="display:inline;"
                                                     onsubmit="return confirm('Are you sure you want to delete this client?');">
-
                                                     <input type="hidden"
                                                         name="client_id"
                                                         value="<?= (int)$row['client_id'] ?>">
-
                                                     <input type="hidden"
                                                         name="csrf_token"
                                                         value="<?= e($_SESSION['csrf_token']) ?>">
-
                                                     <button type="submit" class="btn-delete">
                                                         Delete
                                                     </button>
-
                                                 </form>
-
                                             </td>
-
                                         </tr>
-
                                     <?php endwhile; ?>
-
                                 <?php else: ?>
-
                                     <tr>
                                         <td colspan="8">No clients found.</td>
                                     </tr>
-
                                 <?php endif; ?>
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </section>
-
             </div>
 
 
@@ -402,7 +330,7 @@ $project_sites = $conn->query("
                             <p>Manage company departments and organizational structure.</p>
                         </div>
 
-                        <a href="<?= BASE_URL ?>admin/settings_departments_create.php"
+                        <a href="<?= BASE_URL ?>admin/departments_create.php"
                             class="btn-add">
 
                             <i class="fa-solid fa-plus"></i>
@@ -438,13 +366,13 @@ $project_sites = $conn->query("
 
                                             <td>
 
-                                                <a href="<?= BASE_URL ?>admin/settings_departments_update.php?id=<?= (int)$row['department_id'] ?>"
+                                                <a href="<?= BASE_URL ?>admin/departments_update.php?id=<?= (int)$row['department_id'] ?>"
                                                     class="btn-update">
                                                     Update
                                                 </a>
 
                                                 <form method="POST"
-                                                    action="<?= BASE_URL ?>admin/settings_departments_delete.php"
+                                                    action="<?= BASE_URL ?>admin/departments_delete.php"
                                                     style="display:inline;"
                                                     onsubmit="return confirm('Are you sure you want to delete this department?');">
 
@@ -473,36 +401,26 @@ $project_sites = $conn->query("
                                     <tr>
                                         <td colspan="3">No departments found.</td>
                                     </tr>
-
                                 <?php endif; ?>
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </section>
-
             </div>
 
 
             <!-- ===================================== -->
             <!-- POSITION MANAGEMENT -->
             <!-- ===================================== -->
-
             <div id="positions" class="settings-panel">
-
                 <section class="settings-section">
-
                     <div class="settings-header">
-
                         <div>
                             <h2>Position Management</h2>
                             <p>Manage employee job titles and positions.</p>
                         </div>
 
-                        <a href="<?= BASE_URL ?>admin/settings_positions_create.php"
+                        <a href="<?= BASE_URL ?>admin/positions_create.php"
                             class="btn-add">
 
                             <i class="fa-solid fa-plus"></i>
@@ -538,13 +456,13 @@ $project_sites = $conn->query("
 
                                             <td>
 
-                                                <a href="<?= BASE_URL ?>admin/settings_positions_update.php?id=<?= (int)$row['position_id'] ?>"
+                                                <a href="<?= BASE_URL ?>admin/positions_update.php?id=<?= (int)$row['position_id'] ?>"
                                                     class="btn-update">
                                                     Update
                                                 </a>
 
                                                 <form method="POST"
-                                                    action="<?= BASE_URL ?>admin/settings_positions_delete.php"
+                                                    action="<?= BASE_URL ?>admin/positions_delete.php"
                                                     style="display:inline;"
                                                     onsubmit="return confirm('Are you sure you want to delete this position?');">
 

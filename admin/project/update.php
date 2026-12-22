@@ -42,7 +42,7 @@ $stmt = $conn->prepare("
         location,
         start_date,
         end_date
-    FROM project_sites
+    FROM project
     WHERE site_id = ?
 ");
 
@@ -167,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // =====================================
 
                     $update = $conn->prepare("
-                        UPDATE project_sites
+                        UPDATE project
                         SET
                             client_id = ?,
                             project_name = ?,

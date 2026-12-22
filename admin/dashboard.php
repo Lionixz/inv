@@ -32,7 +32,7 @@ $totalDepartments = getCount($conn, "SELECT COUNT(*) AS total FROM departments")
 
 $totalPositions = getCount($conn, "SELECT COUNT(*) AS total FROM positions");
 
-$totalProjectSites = getCount($conn, "SELECT COUNT(*) AS total FROM project_sites");
+$totalProjectSites = getCount($conn, "SELECT COUNT(*) AS total FROM project");
 
 $totalClients = getCount($conn, "SELECT COUNT(*) AS total FROM clients");
 ?>

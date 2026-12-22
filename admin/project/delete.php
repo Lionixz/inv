@@ -50,7 +50,7 @@ if (!$siteId || $siteId <= 0) {
 // =====================================
 
 $checkStmt = $conn->prepare(
-    "SELECT site_id FROM project_sites WHERE site_id = ? LIMIT 1"
+    "SELECT site_id FROM project WHERE site_id = ? LIMIT 1"
 );
 
 if (!$checkStmt) {
@@ -76,7 +76,7 @@ if (!$site) {
 // =====================================
 
 $deleteStmt = $conn->prepare(
-    "DELETE FROM project_sites WHERE site_id = ?"
+    "DELETE FROM project WHERE site_id = ?"
 );
 
 if (!$deleteStmt) {
