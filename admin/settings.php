@@ -10,7 +10,6 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../middleware/checkSession.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../config/db.php';
 
 // =====================================
 // GENERATE CSRF TOKEN
@@ -243,13 +242,6 @@ $project = $conn->query("
                             <h2>Client Management</h2>
                             <p>Manage client information and company contacts.</p>
                         </div>
-
-                        <a href="<?= BASE_URL ?>admin/project/create.php"
-                            class="btn-add">
-                            <i class="fa-solid fa-plus"></i>
-                            Add Project Site
-                        </a>
-
                         <a href="<?= BASE_URL ?>admin/clients/create.php"
                             class="btn-add">
                             <i class="fa-solid fa-plus"></i>
@@ -282,10 +274,11 @@ $project = $conn->query("
                                             <td><?= e($row['contact_email']) ?></td>
                                             <td><?= e($row['address']) ?></td>
                                             <td>
-                                                <a href="<?= BASE_URL ?>admin/clients/update.php?id=<?= (int)$row['client_id'] ?>"
+                                                <a href="<?= BASE_URL ?>admin/clients/update.php?client_id=<?= (int)$row['client_id'] ?>"
                                                     class="btn-update">
                                                     Update
                                                 </a>
+
                                                 <form method="POST"
                                                     action="<?= BASE_URL ?>admin/clients/delete.php"
                                                     style="display:inline;"

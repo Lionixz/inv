@@ -6,7 +6,6 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../../middleware/checkSession.php';
 require_once __DIR__ . '/../../config/config.php';
-require_once __DIR__ . '/../../config/db.php';
 
 // Get client ID from URL
 $client_id = filter_input(INPUT_GET, 'client_id', FILTER_VALIDATE_INT);
@@ -25,7 +24,6 @@ $error = '';
 // Get existing client information
 $stmt = $conn->prepare("
     SELECT
-        client_id,
         client_name,
         company_name,
         contact_person,
@@ -119,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-                    header("Location: " . BASE_URL . "admin/settings.php?success=client_updated");
+                    header("Location: " . BASE_URL . "admin/settings.php?tab=clients&success=client_updated");
                     exit;
                 }
 
@@ -131,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Preserve submitted values when validation fails
+    // Preserve submitted values
     $client['client_name'] = $client_name;
     $client['company_name'] = $company_name;
     $client['contact_person'] = $contact_person;
@@ -181,7 +179,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="client_name">Client Name</label>
-
                     <input
                         type="text"
                         id="client_name"
@@ -194,7 +191,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="company_name">Company Name</label>
-
                     <input
                         type="text"
                         id="company_name"
@@ -206,7 +202,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="contact_person">Contact Person</label>
-
                     <input
                         type="text"
                         id="contact_person"
@@ -218,7 +213,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="contact_number">Contact Number</label>
-
                     <input
                         type="text"
                         id="contact_number"
@@ -230,7 +224,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="contact_email">Contact Email</label>
-
                     <input
                         type="email"
                         id="contact_email"
@@ -242,7 +235,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="address">Address</label>
-
                     <input
                         type="text"
                         id="address"
@@ -256,7 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Update Client
                 </button>
 
-                <a href="<?= BASE_URL ?>admin/settings.php" class="btn-cancel">
+                <a href="<?= BASE_URL ?>admin/settings.php?tab=clients" class="btn-cancel">
                     Cancel
                 </a>
 

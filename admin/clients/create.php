@@ -1,56 +1,21 @@
 <?php
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-
 require_once __DIR__ . '/../../middleware/checkSession.php';
 require_once __DIR__ . '/../../config/config.php';
-require_once __DIR__ . '/../../config/db.php';
-
-// Get client ID from URL
-$client_id = filter_input(INPUT_GET, 'client_id', FILTER_VALIDATE_INT);
-
-if (!$client_id || $client_id <= 0) {
-    die("Invalid client ID.");
-}
-
 // Generate CSRF token
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 $error = '';
-
-// Get existing client information
-$stmt = $conn->prepare("
-    SELECT
-        client_id,
-        client_name,
-        company_name,
-        contact_person,
-        contact_number,
-        contact_email,
-        address
-    FROM clients
-    WHERE client_id = ?
-");
-
-if (!$stmt) {
-    die("Database query failed.");
-}
-
-$stmt->bind_param("i", $client_id);
-$stmt->execute();
-
-$result = $stmt->get_result();
-$client = $result->fetch_assoc();
-
-$stmt->close();
-
-if (!$client) {
-    die("Client not found.");
-}
+$client_name = '';
+$company_name = '';
+$contact_person = '';
+$contact_number = '';
+$contact_email = '';
+$address = '';
 
 // Process form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -89,28 +54,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
 
             $stmt = $conn->prepare("
-                UPDATE clients
-                SET
-                    client_name = ?,
-                    company_name = ?,
-                    contact_person = ?,
-                    contact_number = ?,
-                    contact_email = ?,
-                    address = ?
-                WHERE client_id = ?
+                INSERT INTO clients (
+                    client_name,
+                    company_name,
+                    contact_person,
+                    contact_number,
+                    contact_email,
+                    address
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
             ");
 
             if ($stmt) {
 
                 $stmt->bind_param(
-                    "ssssssi",
+                    "ssssss",
                     $client_name,
                     $company_name,
                     $contact_person,
                     $contact_number,
                     $contact_email,
-                    $address,
-                    $client_id
+                    $address
                 );
 
                 if ($stmt->execute()) {
@@ -119,25 +83,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-                    header("Location: " . BASE_URL . "admin/settings.php?success=client_updated");
+                    header("Location: " . BASE_URL . "admin/settings.php?tab=clients&success=client_added");
                     exit;
                 }
 
-                $error = 'Unable to update client.';
+                $error = 'Unable to add client.';
                 $stmt->close();
             } else {
                 $error = 'Database query failed.';
             }
         }
     }
-
-    // Preserve submitted values when validation fails
-    $client['client_name'] = $client_name;
-    $client['company_name'] = $company_name;
-    $client['contact_person'] = $contact_person;
-    $client['contact_number'] = $contact_number;
-    $client['contact_email'] = $contact_email;
-    $client['address'] = $address;
 }
 ?>
 
@@ -147,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Update Client</title>
+    <title>Add Client</title>
 
     <?php include __DIR__ . '/../../includes/admin_head.php'; ?>
 
@@ -157,13 +113,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 
     <?php include __DIR__ . '/../../includes/admin_sidebar.php'; ?>
-
     <main>
         <div class="container">
 
             <div class="page-header">
-                <h2>Update Client</h2>
-                <p>Update the client's company and contact information.</p>
+                <h2>Add Client</h2>
+                <p>Create a new client and enter their company and contact information.</p>
             </div>
 
             <?php if ($error !== ''): ?>
@@ -181,82 +136,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="form-group">
                     <label for="client_name">Client Name</label>
-
                     <input
                         type="text"
                         id="client_name"
                         name="client_name"
                         maxlength="150"
-                        value="<?= htmlspecialchars($client['client_name'], ENT_QUOTES, 'UTF-8') ?>"
+                        value="<?= htmlspecialchars($client_name, ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Enter client name"
                         required>
                 </div>
 
                 <div class="form-group">
                     <label for="company_name">Company Name</label>
-
                     <input
                         type="text"
                         id="company_name"
                         name="company_name"
                         maxlength="150"
-                        value="<?= htmlspecialchars($client['company_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        value="<?= htmlspecialchars($company_name, ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Enter company name">
                 </div>
 
                 <div class="form-group">
                     <label for="contact_person">Contact Person</label>
-
                     <input
                         type="text"
                         id="contact_person"
                         name="contact_person"
                         maxlength="100"
-                        value="<?= htmlspecialchars($client['contact_person'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        value="<?= htmlspecialchars($contact_person, ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Enter contact person">
                 </div>
 
                 <div class="form-group">
                     <label for="contact_number">Contact Number</label>
-
                     <input
                         type="text"
                         id="contact_number"
                         name="contact_number"
                         maxlength="20"
-                        value="<?= htmlspecialchars($client['contact_number'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        value="<?= htmlspecialchars($contact_number, ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Enter contact number">
                 </div>
 
                 <div class="form-group">
                     <label for="contact_email">Contact Email</label>
-
                     <input
                         type="email"
                         id="contact_email"
                         name="contact_email"
                         maxlength="100"
-                        value="<?= htmlspecialchars($client['contact_email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        value="<?= htmlspecialchars($contact_email, ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Enter contact email">
                 </div>
 
                 <div class="form-group">
                     <label for="address">Address</label>
-
                     <input
                         type="text"
                         id="address"
                         name="address"
                         maxlength="255"
-                        value="<?= htmlspecialchars($client['address'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        value="<?= htmlspecialchars($address, ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Enter client address">
                 </div>
 
                 <button type="submit" class="btn-add">
-                    Update Client
+                    Save Client
                 </button>
 
-                <a href="<?= BASE_URL ?>admin/settings.php" class="btn-cancel">
+                <a href="<?= BASE_URL ?>admin/settings.php?tab=clients" class="btn-cancel">
                     Cancel
                 </a>
 
