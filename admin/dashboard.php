@@ -18,7 +18,7 @@ $totalEmployees = getCount($conn, "SELECT COUNT(*) AS total FROM users");
 
 $activeEmployees = getCount(
     $conn,
-    "SELECT COUNT(*) AS total FROM account WHERE status = 'Active'"
+    "SELECT COUNT(*) AS total FROM accounts WHERE status = 'Active'"
 );
 
 $totalUsers = getCount($conn, "SELECT COUNT(*) AS total FROM users");

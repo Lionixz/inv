@@ -90,7 +90,7 @@ class ProjectsLocationsConnections extends \Google\Service\Resource
   /**
    * Executes a SQL statement specified in the body of the request. An example of
    * this SQL statement in the case of Salesforce connector would be 'select *
-   * from Account a, Order o where a.Id = o.AccountId'.
+   * FROM accounts a, Order o where a.Id = o.AccountId'.
    * (connections.executeSqlQuery)
    *
    * @param string $connection Required. Resource name of the Connection. Format:

@@ -1,31 +1,22 @@
 <?php
 session_start();
-
 $client = require __DIR__ . '/../config/config.php';
-
 // Check whether the user is already logged in
 if (!empty($_SESSION['user_id']) && !empty($_SESSION['session_token'])) {
-
     $conn = require __DIR__ . '/../config/db.php';
-
     $stmt = $conn->prepare(
         "SELECT role FROM users
          WHERE id = ? AND session_token = ?"
     );
-
     $stmt->bind_param(
         "is",
         $_SESSION['user_id'],
         $_SESSION['session_token']
     );
-
     $stmt->execute();
-
     $user = $stmt->get_result()->fetch_assoc();
     $stmt->close();
-
     if ($user) {
-
         // Keep the existing session!
         $destination = match ($user['role']) {
             'admin' => '/inv/admin/dashboard.php',

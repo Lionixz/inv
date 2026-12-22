@@ -2,8 +2,8 @@
 require_once __DIR__ . '/../config/config.php';
 $currentPage = $_SERVER['PHP_SELF'];
 $isAccountActive = (
-    strpos($currentPage, '/admin/account_list.php') !== false ||
-    strpos($currentPage, '/admin/account_update.php') !== false
+    strpos($currentPage, '/admin/accounts/list.php') !== false ||
+    strpos($currentPage, '/admin/accounts/update.php') !== false
 );
 ?>
 
@@ -62,10 +62,10 @@ $isAccountActive = (
             <ul class="sub-menu">
                 <div>
                     <li>
-                        <a href="<?= BASE_URL ?>admin/account_list.php">List</a>
+                        <a href="<?= BASE_URL ?>admin/accounts/list.php">List</a>
                     </li>
                     <li>
-                        <a href="<?= BASE_URL ?>admin/account_update.php">Edit</a>
+                        <a href="<?= BASE_URL ?>admin/accounts/pending.php">Pending</a>
                     </li>
                 </div>
             </ul>
